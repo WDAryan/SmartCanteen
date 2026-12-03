@@ -1,0 +1,26 @@
+# Java / Maven
+**/target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/**/target/
+
+# Node
+**/node_modules/
+**/dist/
+**/build/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# IDE / OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
