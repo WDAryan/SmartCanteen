@@ -4,7 +4,7 @@
 
 - Java 21
 - Spring Boot 3.5.7
-- Maven
+- Project-local Maven bootstrap (Apache Maven 3.9.11)
 - PostgreSQL
 - Flyway migrations
 
@@ -14,34 +14,54 @@ The API reads database settings from environment variables:
 
 - `DB_URL` (default: `jdbc:postgresql://localhost:5432/smartcanteen`)
 - `DB_USERNAME` (default: `postgres`)
-- `DB_PASSWORD` (default is a local placeholder; always override it)
+- `DB_PASSWORD` (default: a local placeholder; always override it)
 - `SERVER_PORT` (default: `8080`)
 
-Never commit real credentials. For local development, set environment variables in the terminal before starting the app.
+Never commit real credentials. Set environment variables in PowerShell before starting the app.
 
-## Database
+## Create the database
 
-Create a database named `smartcanteen` in PostgreSQL. On application startup, Flyway applies SQL files from `src/main/resources/db/migration`. Hibernate is configured with `ddl-auto: validate`; schema changes must be made through Flyway migrations.
+In pgAdmin 4, create a database named `smartcanteen`, or connect to the default `postgres` database and run:
 
-The first migration creates the approved core entities plus supporting pickup-token and webhook-idempotency tables.
+```sql
+CREATE DATABASE smartcanteen;
+```
 
-## Run
+Run this statement only once and outside a transaction block.
 
-From the `backend` directory, with Maven available:
+## Run on Windows
+
+From the repository root:
+
+```powershell
+cd backend
+.\mvnw.cmd -version
+```
+
+The first invocation downloads Apache Maven 3.9.11 into your user profile Maven wrapper cache. Later invocations reuse that local copy.
+
+Set your local database credentials in the same PowerShell session:
 
 ```powershell
 $env:DB_URL = "jdbc:postgresql://localhost:5432/smartcanteen"
 $env:DB_USERNAME = "postgres"
 $env:DB_PASSWORD = "<your-local-postgres-password>"
-mvn spring-boot:run
+.\mvnw.cmd clean verify
+.\mvnw.cmd spring-boot:run
 ```
 
-Verify:
+Do not put your real password in a committed file or paste it into chat.
+
+## Verify
 
 - `GET http://localhost:8080/api/health`
 - `GET http://localhost:8080/actuator/health`
 
-The first endpoint is the application's simple API health check. The Actuator endpoint checks application health.
+Flyway applies SQL files from `src/main/resources/db/migration` at startup. Hibernate uses `ddl-auto: validate`; schema changes must be made through new Flyway migrations.
+
+## Automated build
+
+GitHub Actions runs `mvn verify` with Java 21 for pushes to the feature branch and pull requests targeting `main`.
 
 ## Current scope
 
